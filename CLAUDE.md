@@ -1,5 +1,11 @@
 # CLAUDE.md
 
+**노션 기반 견적서 관리 시스템**: 노션을 데이터베이스로 활용하여 견적서를 관리하고, 클라이언트가 웹에서 조회 및 PDF 다운로드할 수 있는 시스템입니다.
+
+📋 상세 프로젝트 요구사항은 @/docs/PRD.md 참조
+
+---
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## 명령어
@@ -21,25 +27,26 @@ npx shadcn add <component-name>
 
 ### 레이아웃 중첩 구조
 
-`layout.tsx`의 Provider 중첩 순서가 중요합니다:
+현재 MVP는 단순 구조이며, 향후 확장 시 다음 순서를 고려합니다:
 
 ```
 RootLayout
-  └─ ThemeProvider (next-themes, attribute="class")
-       └─ TooltipProvider (전역 Tooltip 컨텍스트)
-            └─ PageWrapper
+  └─ [향후] ThemeProvider (next-themes, attribute="class")
+       └─ [향후] TooltipProvider (전역 Tooltip 컨텍스트)
+            └─ [향후] PageWrapper
                  ├─ Header
                  ├─ <main> (children)
                  └─ Footer
 ```
 
-새로운 전역 Provider는 이 순서에 맞게 삽입해야 합니다.
+참고: 현재 MVP(견적서 조회)는 복잡한 레이아웃이 필요 없으므로, 필요시 확장 단계에서 추가합니다.
 
 ### 컴포넌트 계층
 
 - `src/components/ui/` — shadcn/ui 프리미티브 (직접 수정 가능하나 `npx shadcn add`로 덮어씌워짐 주의)
-- `src/components/layout/` — 페이지 골격: `Container`, `Section`, `Header`, `Footer`, `PageWrapper`
-- `src/components/common/` — 공통 인터랙션 컴포넌트: `ThemeToggle`, `MobileMenu`
+  - 현재: `Button`
+- `src/components/layout/` — 페이지 골격 (향후 추가: `Container`, `Section`, `Header`, `Footer`)
+- `src/components/common/` — 공통 컴포넌트 (향후 추가)
 
 ### 레이아웃 컴포넌트 패턴
 
@@ -52,7 +59,7 @@ RootLayout
 <Section>                    {/* Container로 감싼 섹션 */}
 ```
 
-`MobileMenu`는 `NavLink` 인터페이스와 `NAV_LINKS` 배열을 `header.tsx`에서 import해서 사용합니다.
+참고: MVP는 네비게이션이 없으므로 MobileMenu가 불필요합니다. 향후 Header 추가 시 구현합니다.
 
 ### Tailwind CSS v4 설정
 
@@ -71,7 +78,7 @@ RootLayout
 - `radix-ui` 단일 패키지 사용 (`@radix-ui/react-*` 개별 패키지가 아님)
 - import 방식: `import { Dialog } from "radix-ui"` (네임스페이스 분리 없음)
 
-### SSR / Hydration 패턴
+### SSR / Hydration 패턴 (향후 참고)
 
 클라이언트 전용 값에 의존하는 컴포넌트는 `usehooks-ts`의 `useIsClient()`로 보호합니다:
 
@@ -80,11 +87,11 @@ const isClient = useIsClient()
 if (!isClient) return <Skeleton />  // 또는 비활성 상태 렌더
 ```
 
-`react-responsive`의 `useMediaQuery`는 SSR에서 항상 `false`를 반환합니다. 데스크탑/모바일 분기 시 `useIsClient()`와 함께 사용하거나, CSS 미디어 쿼리(`md:hidden` 등)로 대체를 검토하세요.
+현재 MVP는 복잡한 클라이언트 상호작용이 없으므로, 필요시 추후 적용합니다.
 
-### 다크모드
+### 다크모드 (MVP 이후)
 
-`next-themes` + `ThemeProvider`가 `<html class="dark">`를 제어합니다. `<html>`에 `suppressHydrationWarning`이 필요합니다. `ThemeToggle` 컴포넌트가 `useIsClient()`로 hydration mismatch를 방지합니다.
+다크모드는 현재 MVP 범위 밖입니다. 필요시 `next-themes` + `ThemeProvider`로 구현합니다.
 
 ### `cn()` 유틸리티
 
